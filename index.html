@@ -394,6 +394,7 @@
     /* ============ الإعدادات — عدّل هذه القيم ============ */
     const CONFIG = {
       whatsappNumber: '447853501734',   // رقم واتساب المبيعات بصيغة دولية بدون +
+      sheetsWebhookUrl: 'https://script.google.com/macros/s/AKfycbwDSE6uPBIu_EnZjt__b8srA4nrYKmRuTeP3rztgztiOOZkSrYRerYW9GQ0cjVYn3SB/exec',
       projectName: 'IL CAZAR Park Sight',
     };
 
@@ -448,9 +449,16 @@
         const btn = form.querySelector('.submit-btn');
         btn.disabled = true; btn.textContent = '... جارٍ التحويل لواتساب';
 
-        const lead = { project: CONFIG.projectName, name: nameI.value.trim(), phone: phoneI.value.trim() };
+        const lead = { project: CONFIG.projectName, name: nameI.value.trim(), phone: phoneI.value.trim(),
+                       page: location.href, ts: new Date().toISOString() };
 
         if (window.fbq) { try { fbq('track','Lead', { content_name: CONFIG.projectName }); } catch(_){} }
+
+        // حفظ الليد في Google Sheets فوراً (نسخة دائمة حتى لو العميل ما أكملش على واتساب)
+        if (CONFIG.sheetsWebhookUrl) {
+          try { fetch(CONFIG.sheetsWebhookUrl, { method:'POST', mode:'no-cors',
+                headers:{'Content-Type':'application/json'}, body:JSON.stringify(lead) }); } catch(_){}
+        }
 
         const msg = 'مرحباً، أنا ' + lead.name + '.\nمهتم بمشروع ' + CONFIG.projectName + ' بالعاصمة الإدارية R4.\nرقم الهاتف: ' + lead.phone;
         const waUrl = whatsLink(msg);
